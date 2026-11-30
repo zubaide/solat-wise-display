@@ -304,12 +304,19 @@ export const mapIslamicEventDate = (r: RawIslamicEventDate): IslamicEventDateRow
 export interface KuliahRow {
   id: string;
   title: string;
+  extra_text: string;
   speaker: string;
   speaker_photo_url: string;
   date: string;
   time_text: string;
   background_url: string;
   duration_seconds: number;
+  title_size: number;
+  extra_size: number;
+  speaker_size: number;
+  date_size: number;
+  time_size: number;
+  countdown_size: number;
   is_active: boolean;
 }
 
@@ -485,7 +492,8 @@ export function listIslamicEventDates(): IslamicEventDateRow[] {
 }
 
 const KULIAH_COLUMNS =
-  "id, title, speaker, speaker_photo_url, date, time_text, background_url, duration_seconds, is_active";
+  "id, title, extra_text, speaker, speaker_photo_url, date, time_text, background_url, duration_seconds, " +
+  "title_size, extra_size, speaker_size, date_size, time_size, countdown_size, is_active";
 
 export function listKuliahAdmin(): KuliahRow[] {
   return (
@@ -580,6 +588,13 @@ function migrateDb(d: Database.Database) {
     console.error("kuliah migration failed:", e);
   }
   try { d.exec("ALTER TABLE kuliah ADD COLUMN speaker_photo_url TEXT NOT NULL DEFAULT ''"); } catch {}
+  try { d.exec("ALTER TABLE kuliah ADD COLUMN extra_text TEXT NOT NULL DEFAULT ''"); } catch {}
+  try { d.exec("ALTER TABLE kuliah ADD COLUMN title_size INTEGER NOT NULL DEFAULT 100"); } catch {}
+  try { d.exec("ALTER TABLE kuliah ADD COLUMN extra_size INTEGER NOT NULL DEFAULT 100"); } catch {}
+  try { d.exec("ALTER TABLE kuliah ADD COLUMN speaker_size INTEGER NOT NULL DEFAULT 100"); } catch {}
+  try { d.exec("ALTER TABLE kuliah ADD COLUMN date_size INTEGER NOT NULL DEFAULT 100"); } catch {}
+  try { d.exec("ALTER TABLE kuliah ADD COLUMN time_size INTEGER NOT NULL DEFAULT 100"); } catch {}
+  try { d.exec("ALTER TABLE kuliah ADD COLUMN countdown_size INTEGER NOT NULL DEFAULT 100"); } catch {}
   try {
     d.exec(`
       CREATE TABLE IF NOT EXISTS admin_users (

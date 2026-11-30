@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { ChevronDown, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -26,36 +26,69 @@ const SECTION_TITLE = "text-sm font-semibold uppercase tracking-wider text-gold"
 
 type UploadTarget = "background" | "photo";
 
+type SizeKey =
+  | "title_size"
+  | "date_size"
+  | "time_size"
+  | "extra_size"
+  | "speaker_size"
+  | "countdown_size";
+
+const SIZE_FIELDS: { key: SizeKey; label: string }[] = [
+  { key: "title_size", label: "Title" },
+  { key: "date_size", label: "Date" },
+  { key: "time_size", label: "Time" },
+  { key: "extra_size", label: "Open text line" },
+  { key: "speaker_size", label: "Speaker" },
+  { key: "countdown_size", label: "Countdown" },
+];
+
 const EMPTY_FORM: KuliahInput = {
   title: "",
+  extra_text: "",
   speaker: "",
   speaker_photo_url: "",
   date: "",
   time_text: "",
   background_url: "",
   duration_seconds: 20,
+  title_size: 100,
+  extra_size: 100,
+  speaker_size: 100,
+  date_size: 100,
+  time_size: 100,
+  countdown_size: 100,
   is_active: true,
 };
 
 const toForm = (k: KuliahRow): KuliahInput => ({
   title: k.title,
+  extra_text: k.extra_text,
   speaker: k.speaker,
   speaker_photo_url: k.speaker_photo_url,
   date: k.date,
   time_text: k.time_text,
   background_url: k.background_url,
   duration_seconds: k.duration_seconds,
+  title_size: k.title_size,
+  extra_size: k.extra_size,
+  speaker_size: k.speaker_size,
+  date_size: k.date_size,
+  time_size: k.time_size,
+  countdown_size: k.countdown_size,
   is_active: k.is_active,
 });
 
 const sameForm = (a: KuliahInput, b: KuliahInput) =>
   a.title === b.title &&
+  a.extra_text === b.extra_text &&
   a.speaker === b.speaker &&
   a.speaker_photo_url === b.speaker_photo_url &&
   a.date === b.date &&
   a.time_text === b.time_text &&
   a.background_url === b.background_url &&
   a.duration_seconds === b.duration_seconds &&
+  SIZE_FIELDS.every((f) => a[f.key] === b[f.key]) &&
   a.is_active === b.is_active;
 
 function validate(f: KuliahInput): string | null {
@@ -63,6 +96,12 @@ function validate(f: KuliahInput): string | null {
   if (!f.date) return "Choose a date";
   if (!Number.isInteger(f.duration_seconds) || f.duration_seconds < 5 || f.duration_seconds > 300) {
     return "Slide duration must be a whole number from 5 to 300 seconds";
+  }
+  for (const s of SIZE_FIELDS) {
+    const v = f[s.key];
+    if (!Number.isInteger(v) || v < 50 || v > 200) {
+      return `${s.label} size must be from 50% to 200%`;
+    }
   }
   return null;
 }
@@ -74,6 +113,48 @@ async function uploadImage(file: File): Promise<string> {
   if (!res.ok) throw new Error(await res.text());
   const { url } = await res.json();
   return url;
+}
+
+function SizeControl({ value, onChange }: { value: number; onChange: (v: number) => void }) {
+  return (
+    <div className="w-full flex-shrink-0 sm:w-44">
+      <div className="flex items-center justify-between">
+        <span className="text-xs text-muted-foreground">Size</span>
+        <span className="text-xs font-semibold text-gold">{value}%</span>
+      </div>
+      <input
+        type="range"
+        min={50}
+        max={200}
+        step={5}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="w-full accent-gold"
+      />
+    </div>
+  );
+}
+
+function FieldRow({
+  label,
+  size,
+  onSize,
+  children,
+}: {
+  label: string;
+  size: number;
+  onSize: (v: number) => void;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:gap-4">
+      <div className="min-w-0 flex-1">
+        <Label className="text-xs">{label}</Label>
+        {children}
+      </div>
+      <SizeControl value={size} onChange={onSize} />
+    </div>
+  );
 }
 
 function KuliahFields({
@@ -104,7 +185,7 @@ function KuliahFields({
   };
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       {showActive && (
         <div className="flex items-center justify-between gap-3">
           <Label className="text-sm">Active (show this kuliah on the TV)</Label>
@@ -112,23 +193,71 @@ function KuliahFields({
         </div>
       )}
 
-      <div>
-        <Label className="text-xs">Title</Label>
+      <FieldRow
+        label="Title (shown in gold)"
+        size={form.title_size}
+        onSize={(v) => onChange({ title_size: v })}
+      >
         <Input
           value={form.title}
           onChange={(e) => onChange({ title: e.target.value })}
-          placeholder="e.g. Kuliah Tafsir Surah Al-Kahfi"
+          placeholder="e.g. Tafsir Surah Al-Waqiah"
         />
-      </div>
+      </FieldRow>
 
-      <div>
-        <Label className="text-xs">Speaker (optional)</Label>
+      <FieldRow
+        label="Date (DD-MMM-YYYY)"
+        size={form.date_size}
+        onSize={(v) => onChange({ date_size: v })}
+      >
+        <div className="flex items-center gap-3">
+          <Input
+            type="date"
+            className="min-w-0 flex-1"
+            value={form.date}
+            onChange={(e) => onChange({ date: e.target.value })}
+          />
+          <span className="whitespace-nowrap text-sm font-semibold text-gold">
+            {formatDateShort(form.date)}
+          </span>
+        </div>
+      </FieldRow>
+
+      <FieldRow
+        label="Time (optional, shown as typed)"
+        size={form.time_size}
+        onSize={(v) => onChange({ time_size: v })}
+      >
+        <Input
+          value={form.time_text}
+          onChange={(e) => onChange({ time_text: e.target.value })}
+          placeholder="e.g. Selepas Maghrib"
+        />
+      </FieldRow>
+
+      <FieldRow
+        label="Open text line (optional, shown under the time)"
+        size={form.extra_size}
+        onSize={(v) => onChange({ extra_size: v })}
+      >
+        <Input
+          value={form.extra_text}
+          onChange={(e) => onChange({ extra_text: e.target.value })}
+          placeholder="e.g. Jamuan disediakan. Semua dijemput hadir"
+        />
+      </FieldRow>
+
+      <FieldRow
+        label="Speaker (optional)"
+        size={form.speaker_size}
+        onSize={(v) => onChange({ speaker_size: v })}
+      >
         <Input
           value={form.speaker}
           onChange={(e) => onChange({ speaker: e.target.value })}
           placeholder="e.g. Ustaz Ahmad bin Ali"
         />
-      </div>
+      </FieldRow>
 
       <div>
         <Label className="text-xs">Speaker Photo (optional)</Label>
@@ -164,7 +293,7 @@ function KuliahFields({
                 Remove photo
               </Button>
             )}
-            <p className="text-xs text-muted-foreground">Square photo works best · JPG / PNG · max 5MB</p>
+            <p className="text-xs text-muted-foreground">Portrait or square photo · JPG / PNG · max 5MB</p>
           </div>
           <input
             ref={photoRef}
@@ -180,30 +309,13 @@ function KuliahFields({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div>
-          <Label className="text-xs">Date (DD-MMM-YYYY)</Label>
-          <div className="flex items-center gap-3">
-            <Input
-              type="date"
-              className="min-w-0 flex-1"
-              value={form.date}
-              onChange={(e) => onChange({ date: e.target.value })}
-            />
-            <span className="whitespace-nowrap text-sm font-semibold text-gold">
-              {formatDateShort(form.date)}
-            </span>
-          </div>
-        </div>
-        <div>
-          <Label className="text-xs">Time (optional, shown as typed)</Label>
-          <Input
-            value={form.time_text}
-            onChange={(e) => onChange({ time_text: e.target.value })}
-            placeholder="e.g. Selepas Maghrib"
-          />
-        </div>
-      </div>
+      <FieldRow
+        label="Countdown"
+        size={form.countdown_size}
+        onSize={(v) => onChange({ countdown_size: v })}
+      >
+        <p className="mt-1 text-sm text-muted-foreground">Counts down from the date automatically</p>
+      </FieldRow>
 
       <div>
         <Label className="text-xs">Slide Duration (seconds, 5 to 300)</Label>
@@ -290,7 +402,12 @@ function KuliahPage() {
     }
     setAdding(true);
     try {
-      await addKuliah({ ...newForm, title: newForm.title.trim(), speaker: newForm.speaker.trim() });
+      await addKuliah({
+        ...newForm,
+        title: newForm.title.trim(),
+        extra_text: newForm.extra_text.trim(),
+        speaker: newForm.speaker.trim(),
+      });
       toast.success("Kuliah added");
       setNewForm(EMPTY_FORM);
       await refetch();
@@ -313,7 +430,12 @@ function KuliahPage() {
     }
     setSaving((s) => ({ ...s, [id]: true }));
     try {
-      await updateKuliah(id, { ...form, title: form.title.trim(), speaker: form.speaker.trim() });
+      await updateKuliah(id, {
+        ...form,
+        title: form.title.trim(),
+        extra_text: form.extra_text.trim(),
+        speaker: form.speaker.trim(),
+      });
       await refetch();
       setDrafts((d) => {
         const next = { ...d };

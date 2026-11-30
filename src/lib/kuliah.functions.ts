@@ -3,23 +3,37 @@ import { parseTimeToToday } from "@/lib/prayer-utils";
 export interface KuliahRow {
   id: string;
   title: string;
+  extra_text: string;
   speaker: string;
   speaker_photo_url: string;
   date: string;
   time_text: string;
   background_url: string;
   duration_seconds: number;
+  title_size: number;
+  extra_size: number;
+  speaker_size: number;
+  date_size: number;
+  time_size: number;
+  countdown_size: number;
   is_active: boolean;
 }
 
 export interface KuliahInput {
   title: string;
+  extra_text: string;
   speaker: string;
   speaker_photo_url: string;
   date: string;
   time_text: string;
   background_url: string;
   duration_seconds: number;
+  title_size: number;
+  extra_size: number;
+  speaker_size: number;
+  date_size: number;
+  time_size: number;
+  countdown_size: number;
   is_active: boolean;
 }
 

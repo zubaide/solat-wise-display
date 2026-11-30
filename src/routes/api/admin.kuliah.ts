@@ -4,14 +4,23 @@ import { db, listKuliahAdmin, newId } from "@/server/db.server";
 import { getSessionData } from "@/server/session.server";
 import { emit } from "@/server/events.server";
 
+const SizePercent = z.number().int().min(50).max(200).default(100);
+
 const KuliahBody = z.object({
   title: z.string().trim().min(1).max(200),
+  extra_text: z.string().trim().max(300).default(""),
   speaker: z.string().trim().max(200).default(""),
   speaker_photo_url: z.string().max(500).default(""),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   time_text: z.string().trim().max(100).default(""),
   background_url: z.string().max(500).default(""),
   duration_seconds: z.number().int().min(5).max(300).default(20),
+  title_size: SizePercent,
+  extra_size: SizePercent,
+  speaker_size: SizePercent,
+  date_size: SizePercent,
+  time_size: SizePercent,
+  countdown_size: SizePercent,
   is_active: z.boolean(),
 });
 
@@ -37,9 +46,13 @@ export const Route = createFileRoute("/api/admin/kuliah")({
         db()
           .prepare(`
             INSERT INTO kuliah
-              (id, title, speaker, speaker_photo_url, date, time_text, background_url, duration_seconds, is_active)
+              (id, title, extra_text, speaker, speaker_photo_url, date, time_text, background_url,
+               duration_seconds, title_size, extra_size, speaker_size, date_size, time_size,
+               countdown_size, is_active)
             VALUES
-              (@id, @title, @speaker, @speaker_photo_url, @date, @time_text, @background_url, @duration_seconds, @is_active)
+              (@id, @title, @extra_text, @speaker, @speaker_photo_url, @date, @time_text, @background_url,
+               @duration_seconds, @title_size, @extra_size, @speaker_size, @date_size, @time_size,
+               @countdown_size, @is_active)
           `)
           .run({
             ...parsed,
@@ -62,12 +75,19 @@ export const Route = createFileRoute("/api/admin/kuliah")({
           .prepare(`
             UPDATE kuliah SET
               title = @title,
+              extra_text = @extra_text,
               speaker = @speaker,
               speaker_photo_url = @speaker_photo_url,
               date = @date,
               time_text = @time_text,
               background_url = @background_url,
               duration_seconds = @duration_seconds,
+              title_size = @title_size,
+              extra_size = @extra_size,
+              speaker_size = @speaker_size,
+              date_size = @date_size,
+              time_size = @time_size,
+              countdown_size = @countdown_size,
               is_active = @is_active
             WHERE id = @id
           `)
