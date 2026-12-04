@@ -81,7 +81,7 @@ export function KuliahSlide({ kuliah }: Props) {
         >
           <div className="my-auto flex flex-col items-start">
             <h1
-              className="break-words font-display font-extrabold uppercase leading-[1.1] text-gold drop-shadow-lg"
+              className="break-words font-display font-extrabold leading-[1.1] text-gold drop-shadow-lg"
               style={{ fontSize: rem(5, kuliah.title_size) }}
             >
               {kuliah.title}
