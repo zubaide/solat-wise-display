@@ -9,9 +9,10 @@ import {
 
 interface Props {
   event: IslamicEventRow;
+  scale?: number;
 }
 
-export function IslamicEventSlide({ event }: Props) {
+export function IslamicEventSlide({ event, scale = 100 }: Props) {
   const today = klToday();
   const state = getEventState(event.date, today);
   const daysLeft = getDaysLeft(event.date, today);
@@ -37,7 +38,10 @@ export function IslamicEventSlide({ event }: Props) {
       )}
       <div className="absolute inset-0 bg-black/55" />
 
-      <div className="relative z-10 flex flex-col items-center text-center px-12 max-w-4xl w-full">
+      <div
+        className="relative z-10 flex flex-col items-center text-center px-12 max-w-4xl w-full"
+        style={{ zoom: scale / 100 }}
+      >
         <div className="text-6xl mb-5">🌙</div>
 
         <h1 className="font-display text-5xl font-bold text-white mb-2 leading-tight">

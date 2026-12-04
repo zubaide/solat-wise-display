@@ -253,6 +253,7 @@ export interface SettingsRow {
   islamic_event_interval_minutes: number;
   islamic_event_duration_seconds: number;
   font_scale: number;
+  event_slide_scale: number;
 }
 
 export interface IslamicEventRow {
@@ -550,6 +551,7 @@ function migrateDb(d: Database.Database) {
   try { d.exec("ALTER TABLE mosque_settings ADD COLUMN islamic_event_interval_minutes INTEGER NOT NULL DEFAULT 2"); } catch {}
   try { d.exec("ALTER TABLE mosque_settings ADD COLUMN islamic_event_duration_seconds INTEGER NOT NULL DEFAULT 20"); } catch {}
   try { d.exec("ALTER TABLE mosque_settings ADD COLUMN font_scale INTEGER NOT NULL DEFAULT 100"); } catch {}
+  try { d.exec("ALTER TABLE mosque_settings ADD COLUMN event_slide_scale INTEGER NOT NULL DEFAULT 100"); } catch {}
   try {
     d.exec("ALTER TABLE islamic_events ADD COLUMN duration_seconds INTEGER NOT NULL DEFAULT 20");
     d.exec("UPDATE islamic_events SET duration_seconds = COALESCE((SELECT islamic_event_duration_seconds FROM mosque_settings LIMIT 1), 20)");

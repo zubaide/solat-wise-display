@@ -18,6 +18,7 @@ export interface SettingsRow {
   islamic_event_interval_minutes: number;
   islamic_event_duration_seconds: number;
   font_scale: number;
+  event_slide_scale: number;
 }
 
 export interface SettingsUpdate {
@@ -57,6 +58,16 @@ export async function updateSettings(args: { data: SettingsUpdate }): Promise<{ 
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(args.data),
+    }),
+  );
+}
+
+export async function updateEventSlideScale(value: number): Promise<{ ok: true }> {
+  return jsonOrThrow(
+    await fetch("/api/admin/event-slide-scale", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ event_slide_scale: value }),
     }),
   );
 }

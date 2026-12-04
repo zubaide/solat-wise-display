@@ -11,12 +11,17 @@ import {
   updateIslamicEvent,
   type IslamicEventDateRow,
 } from "@/lib/islamic-events.functions";
+import { updateEventSlideScale } from "@/lib/settings.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
-import { useIslamicEventDatesAdmin, useIslamicEventsAdmin } from "@/lib/display-data";
+import {
+  useIslamicEventDatesAdmin,
+  useIslamicEventsAdmin,
+  useMosqueSettings,
+} from "@/lib/display-data";
 
 interface EventForm {
   background_url: string;
@@ -55,6 +60,7 @@ const sameForm = (a: EventForm, b: EventForm) =>
 function TakwimPage() {
   const { data: islamicEvents, isLoading, refetch } = useIslamicEventsAdmin();
   const { data: datesData, refetch: refetchDates } = useIslamicEventDatesAdmin();
+  const { data: settings, refetch: refetchSettings } = useMosqueSettings();
 
   const [drafts, setDrafts] = useState<Record<string, EventForm>>({});
   const [openId, setOpenId] = useState<string | null>(null);
@@ -69,6 +75,9 @@ function TakwimPage() {
   const [filterEventId, setFilterEventId] = useState("");
   const [showPassed, setShowPassed] = useState(false);
 
+  const [scaleDraft, setScaleDraft] = useState<number | null>(null);
+  const [scaleSaving, setScaleSaving] = useState(false);
+
   const today = klToday();
   const events = islamicEvents ?? [];
   const eventById = new Map(events.map((e) => [e.id, e]));
@@ -77,6 +86,10 @@ function TakwimPage() {
   const lastEvent = events.length ? events[events.length - 1] : null;
   const selectedEventId = newEventId || events[0]?.id || "";
   const selectedEvent = eventById.get(selectedEventId);
+
+  const savedScale = settings?.event_slide_scale ?? 100;
+  const scale = scaleDraft ?? savedScale;
+  const scaleDirty = scale !== savedScale;
 
   const onTvIds = new Set<string>();
   if (win?.showing && win.end) {
@@ -140,6 +153,20 @@ function TakwimPage() {
       await reloadAll();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Error");
+    }
+  };
+
+  const saveScale = async () => {
+    setScaleSaving(true);
+    try {
+      await updateEventSlideScale(scale);
+      await refetchSettings();
+      setScaleDraft(null);
+      toast.success("Event slide size saved");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Error");
+    } finally {
+      setScaleSaving(false);
     }
   };
 
@@ -358,6 +385,32 @@ function TakwimPage() {
               </div>
             );
           })}
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className={SECTION_TITLE}>Event Slide Size</h2>
+        <div className="space-y-3 rounded-lg border border-input bg-surface-2 p-4">
+          <div className="flex items-center justify-between gap-3">
+            <Label className="text-sm">Size of all event slides on the TV</Label>
+            <span className="text-sm font-semibold text-gold">{scale}%</span>
+          </div>
+          <input
+            type="range"
+            min={80}
+            max={200}
+            step={5}
+            value={scale}
+            onChange={(e) => setScaleDraft(Number(e.target.value))}
+            className="w-full"
+          />
+          <p className="text-xs text-muted-foreground">
+            100% is the original size. This applies to every event slide and works together with the
+            Font Size slider on the Display tab.
+          </p>
+          <Button className="w-full sm:w-auto" onClick={saveScale} disabled={scaleSaving || !scaleDirty}>
+            {scaleSaving ? "Saving..." : "Save Size"}
+          </Button>
         </div>
       </section>
 

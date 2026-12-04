@@ -161,12 +161,15 @@ function Index() {
     slidePhase?.phase === "kuliah" ? (visibleKuliah[slidePhase.idx] ?? null) : null;
   const currentIslamicEvent =
     slidePhase?.phase === "islamic" ? (activeIslamicEvents[slidePhase.idx] ?? null) : null;
+  const eventSlideScale = settings?.event_slide_scale ?? 100;
 
   return (
     <div className="flex h-screen min-h-screen w-full flex-col overflow-hidden bg-background text-foreground">
       {data && settings && <IqamahOverlay times={data} settings={settings} />}
       {currentKuliah && <KuliahSlide kuliah={currentKuliah} />}
-      {currentIslamicEvent && <IslamicEventSlide event={currentIslamicEvent} />}
+      {currentIslamicEvent && (
+        <IslamicEventSlide event={currentIslamicEvent} scale={eventSlideScale} />
+      )}
       {next && showHeader && (
         <TopBar
           mosqueName={mosqueName}
