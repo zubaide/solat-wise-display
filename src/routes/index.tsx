@@ -134,6 +134,27 @@ function Index() {
     };
   }, [fontScale]);
 
+  useEffect(() => {
+    const root = document.documentElement;
+    let timer: ReturnType<typeof setTimeout>;
+    const showCursor = () => {
+      root.style.cursor = "";
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        root.style.cursor = "none";
+      }, 10000);
+    };
+    showCursor();
+    window.addEventListener("mousemove", showCursor);
+    window.addEventListener("mousedown", showCursor);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("mousemove", showCursor);
+      window.removeEventListener("mousedown", showCursor);
+      root.style.cursor = "";
+    };
+  }, []);
+
   const { current, next } = useMemo(
     () => (data ? getCurrentAndNext(data, now) : { current: null, next: null }),
     [data, now],
