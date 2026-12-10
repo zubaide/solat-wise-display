@@ -106,7 +106,7 @@ export function IqamahOverlay({ times, settings }: Props) {
   const secs = String(Math.floor(secondsLeft % 60)).padStart(2, "0");
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-start justify-center bg-black/70 pt-10">
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70">
       <div className="rounded-2xl border border-gold/40 bg-background px-16 py-10 text-center shadow-elegant">
         <p className="text-xs font-semibold uppercase tracking-[0.3em] text-gold">Iqamah</p>
         <p className="mt-1 text-4xl font-bold text-foreground">{activeLabel}</p>
