@@ -1,6 +1,6 @@
 # Rebuild guide: Surau Seri Tijanni prayer display
 Raspberry Pi 3 Model B, Raspberry Pi OS (Trixie, labwc desktop), user `sst`, hostname `suraust`.
-Written from the working setup on 2026-10-29; text-slide steps added 2026-10-31; Islamic event dates table added 2026-11-02; kuliah slides added 2026-11-03; security hardening added 2026-11-08; admin accounts added 2026-11-09. The full sequence has not been run end to end on a fresh card, so fix any step that fails and update this file.
+Written from the working setup on 2026-10-29; text-slide steps added 2026-10-31; Islamic event dates table added 2026-11-02; kuliah slides added 2026-11-03; security hardening added 2026-11-08; admin accounts added 2026-11-09; emoji font and hidden mouse pointer added 2026-12-10. The full sequence has not been run end to end on a fresh card, so fix any step that fails and update this file.
 
 Not held in git: the database (it holds the admin accounts) and uploads (private repo `zubaide/solat-wise-data`, which also holds the Hafs font because it sits in uploads), the GitHub token, the Tailscale login, and the session secret (`/etc/seritijanni.env`, step 5; a new card gets a new one, which only logs everyone out).
 
@@ -9,6 +9,7 @@ Not held in git: the database (it holds the admin accounts) and uploads (private
 - Desktop autologin: `sudo raspi-config nonint do_boot_behaviour B4`
 - SSH: `sudo systemctl enable --now ssh`
 - Turn off rpcbind, which nothing here uses: `sudo systemctl disable --now rpcbind.service rpcbind.socket`
+- Install the two extra packages the display needs: `sudo apt install -y fonts-noto-color-emoji wtype`. The Pi image had no emoji font, so without it Chromium draws nothing for the moon icon on the Islamic event slides. `wtype` sends the key press that hides the mouse pointer (step 6).
 - Keep the case cover off or fit a heatsink. In a closed case the CPU reached about 76 C and throttled; with the cover off it idled at 46-54 C.
 
 ## 2. Node 24 and the code
@@ -149,10 +150,27 @@ Logs: `journalctl -u seritijanni.service -f`
 mkdir -p ~/.config/labwc && cat > ~/.config/labwc/autostart << 'EOF'
 /usr/bin/kanshi &
 (until curl -sf -o /dev/null http://localhost:8080/api/data/settings; do sleep 2; done; /usr/bin/lwrespawn /usr/bin/chromium --kiosk --noerrdialogs --disable-infobars --no-first-run --disable-session-crashed-bubble --password-store=basic --ozone-platform=wayland --autoplay-policy=no-user-gesture-required http://localhost:8080/) &
+(until curl -sf -o /dev/null http://localhost:8080/api/data/settings; do sleep 2; done; sleep 20; wtype -M ctrl -M alt -k h -m alt -m ctrl) &
 EOF
 ```
 
 This replaces the system autostart, so there is no taskbar or desktop. To get the normal desktop back, rename the file to `autostart.off` and reboot.
+
+### Hide the mouse pointer
+
+No mouse is connected to the Pi, so labwc keeps drawing its default pointer on the TV. labwc has a `HideCursor` action but no idle-hide setting, so bind the action to Ctrl+Alt+H and let the third autostart line above press that key once, 20 seconds after the display server is up. The pointer stays hidden until a mouse moves.
+
+A user `rc.xml` replaces the system one completely, so start from a copy of it and add the keybind:
+
+```bash
+cp /etc/xdg/labwc/rc.xml ~/.config/labwc/rc.xml
+sed -i 's#</keyboard>#    <keybind key="C-A-h">\n      <action name="HideCursor" />\n    </keybind>\n  </keyboard>#' ~/.config/labwc/rc.xml
+grep -c HideCursor ~/.config/labwc/rc.xml
+```
+
+The last command prints 1. Reboot, or reload labwc with `pkill -HUP -x labwc`.
+
+If a mouse is plugged in, the pointer comes back when it moves, and an effect in `src/routes/index.tsx` hides it again after 10 seconds without movement.
 
 ## 7. Remote access
 
@@ -228,6 +246,8 @@ On a fresh database there is no account at all, so run the first `add ... admin`
 
 - `systemctl is-active seritijanni.service` prints active, and the curl in step 5 prints 200.
 - After a reboot the TV fills with the display without any click.
+- About a minute after boot the mouse pointer is not visible on the TV. `grep -c HideCursor ~/.config/labwc/rc.xml` prints 1.
+- `fc-list | grep -ci emoji` prints 1 or more, so the moon icon on the Islamic event slides shows on the TV.
 - Logging in at `/login` with an admin account works, and the Settings page shows the system-status panel with disk, temperature and clock.
 - Logging in as an editor lands on Announcements, with no Settings entry in the menu.
 - The Funnel address opens from a phone on mobile data.
@@ -241,6 +261,8 @@ On a fresh database there is no account at all, so run the first `add ... admin`
 ## Gotchas learned
 
 - A new or changed server route file, or a change to `vite.config.ts` or `src/server/db.server.ts`, needs `sudo systemctl restart seritijanni.service`.
+- `pkill chromium` restarts the kiosk browser: `lwrespawn` relaunches it after a few seconds. Chromium reads the font list and its flags only at start, so restart it after installing a font.
+- Over SSH, `XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 wtype -k F5` reloads the kiosk page. The `wtype` line in `autostart` does not need those two variables, because it inherits them from labwc.
 - The session cookie is `Secure` (`src/server/session.server.ts`), so browsers send it only over HTTPS: use the Funnel address, or `http://localhost` on the Pi itself.
 - `getSession()` in `src/server/session.server.ts` clears a session that has no live account behind it, or that is older than its account's last change (`updated_at`). That is how removing an account, a password reset and a role change take effect at once.
 - `src/routes/api/auth.login.ts` takes a username and password. 5 wrong passwords lock that username for 15 minutes (the same for names that do not exist), and 10 failures in a minute pause all logins for the rest of that minute. Both counters are in memory, so a restart clears them. The request body is capped at 2 KB.
