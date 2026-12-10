@@ -64,7 +64,7 @@ export function TopBar({ mosqueName, mosqueAddress, logoUrl, nextKey, nextAt }: 
             {mosqueName}
           </h1>
           {mosqueAddress && (
-            <p className="truncate text-sm text-primary-foreground/80">{mosqueAddress}</p>
+            <p className="truncate text-xl text-primary-foreground/80">{mosqueAddress}</p>
           )}
         </div>
       </div>
@@ -75,7 +75,7 @@ export function TopBar({ mosqueName, mosqueAddress, logoUrl, nextKey, nextAt }: 
             className={["h-3 w-3 rounded-full transition-colors", dotClass].join(" ")}
             title={dotTitle}
           />
-          <p className="font-display text-base font-semibold text-foreground">
+          <p className="font-display text-2xl font-semibold text-foreground">
             <span className="text-muted-foreground">{masihiToday()}</span>
             <span className="mx-2 text-gold">/</span>
             <span className="font-arabic text-gold">{hijriToday()}</span>
@@ -93,7 +93,7 @@ export function TopBar({ mosqueName, mosqueAddress, logoUrl, nextKey, nextAt }: 
           urgent ? "bg-warning/20 ring-warning/60" : "bg-primary/90 ring-gold/40",
         ].join(" ")}>
           <Clock className={urgent ? "h-5 w-5 text-warning" : "h-5 w-5 text-background"} />
-          <span className={urgent ? "text-base font-semibold text-warning" : "text-base font-semibold text-background"}>
+          <span className={urgent ? "text-xl font-semibold text-warning" : "text-xl font-semibold text-background"}>
             {nextLabel.label}
           </span>
           <span className={[
