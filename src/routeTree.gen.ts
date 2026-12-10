@@ -43,6 +43,7 @@ import { Route as ApiAdminMonitorRouteImport } from './routes/api/admin.monitor'
 import { Route as ApiAdminKuliahRouteImport } from './routes/api/admin.kuliah'
 import { Route as ApiAdminIslamicEventsRouteImport } from './routes/api/admin.islamic-events'
 import { Route as ApiAdminIslamicEventDatesRouteImport } from './routes/api/admin.islamic-event-dates'
+import { Route as ApiAdminEventSlideScaleRouteImport } from './routes/api/admin.event-slide-scale'
 import { Route as ApiAdminAnnouncementsRouteImport } from './routes/api/admin.announcements'
 
 const LoginRoute = LoginRouteImport.update({
@@ -216,6 +217,11 @@ const ApiAdminIslamicEventDatesRoute =
     path: '/api/admin/islamic-event-dates',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiAdminEventSlideScaleRoute = ApiAdminEventSlideScaleRouteImport.update({
+  id: '/api/admin/event-slide-scale',
+  path: '/api/admin/event-slide-scale',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAdminAnnouncementsRoute = ApiAdminAnnouncementsRouteImport.update({
   id: '/api/admin/announcements',
   path: '/api/admin/announcements',
@@ -234,6 +240,7 @@ export interface FileRoutesByFullPath {
   '/api/events': typeof ApiEventsRoute
   '/admin/': typeof AdminIndexRoute
   '/api/admin/announcements': typeof ApiAdminAnnouncementsRoute
+  '/api/admin/event-slide-scale': typeof ApiAdminEventSlideScaleRoute
   '/api/admin/islamic-event-dates': typeof ApiAdminIslamicEventDatesRoute
   '/api/admin/islamic-events': typeof ApiAdminIslamicEventsRoute
   '/api/admin/kuliah': typeof ApiAdminKuliahRoute
@@ -270,6 +277,7 @@ export interface FileRoutesByTo {
   '/api/events': typeof ApiEventsRoute
   '/admin': typeof AdminIndexRoute
   '/api/admin/announcements': typeof ApiAdminAnnouncementsRoute
+  '/api/admin/event-slide-scale': typeof ApiAdminEventSlideScaleRoute
   '/api/admin/islamic-event-dates': typeof ApiAdminIslamicEventDatesRoute
   '/api/admin/islamic-events': typeof ApiAdminIslamicEventsRoute
   '/api/admin/kuliah': typeof ApiAdminKuliahRoute
@@ -308,6 +316,7 @@ export interface FileRoutesById {
   '/api/events': typeof ApiEventsRoute
   '/admin/': typeof AdminIndexRoute
   '/api/admin/announcements': typeof ApiAdminAnnouncementsRoute
+  '/api/admin/event-slide-scale': typeof ApiAdminEventSlideScaleRoute
   '/api/admin/islamic-event-dates': typeof ApiAdminIslamicEventDatesRoute
   '/api/admin/islamic-events': typeof ApiAdminIslamicEventsRoute
   '/api/admin/kuliah': typeof ApiAdminKuliahRoute
@@ -347,6 +356,7 @@ export interface FileRouteTypes {
     | '/api/events'
     | '/admin/'
     | '/api/admin/announcements'
+    | '/api/admin/event-slide-scale'
     | '/api/admin/islamic-event-dates'
     | '/api/admin/islamic-events'
     | '/api/admin/kuliah'
@@ -383,6 +393,7 @@ export interface FileRouteTypes {
     | '/api/events'
     | '/admin'
     | '/api/admin/announcements'
+    | '/api/admin/event-slide-scale'
     | '/api/admin/islamic-event-dates'
     | '/api/admin/islamic-events'
     | '/api/admin/kuliah'
@@ -420,6 +431,7 @@ export interface FileRouteTypes {
     | '/api/events'
     | '/admin/'
     | '/api/admin/announcements'
+    | '/api/admin/event-slide-scale'
     | '/api/admin/islamic-event-dates'
     | '/api/admin/islamic-events'
     | '/api/admin/kuliah'
@@ -452,6 +464,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   ApiEventsRoute: typeof ApiEventsRoute
   ApiAdminAnnouncementsRoute: typeof ApiAdminAnnouncementsRoute
+  ApiAdminEventSlideScaleRoute: typeof ApiAdminEventSlideScaleRoute
   ApiAdminIslamicEventDatesRoute: typeof ApiAdminIslamicEventDatesRoute
   ApiAdminIslamicEventsRoute: typeof ApiAdminIslamicEventsRoute
   ApiAdminKuliahRoute: typeof ApiAdminKuliahRoute
@@ -718,6 +731,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAdminIslamicEventDatesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/admin/event-slide-scale': {
+      id: '/api/admin/event-slide-scale'
+      path: '/api/admin/event-slide-scale'
+      fullPath: '/api/admin/event-slide-scale'
+      preLoaderRoute: typeof ApiAdminEventSlideScaleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/admin/announcements': {
       id: '/api/admin/announcements'
       path: '/api/admin/announcements'
@@ -754,6 +774,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   ApiEventsRoute: ApiEventsRoute,
   ApiAdminAnnouncementsRoute: ApiAdminAnnouncementsRoute,
+  ApiAdminEventSlideScaleRoute: ApiAdminEventSlideScaleRoute,
   ApiAdminIslamicEventDatesRoute: ApiAdminIslamicEventDatesRoute,
   ApiAdminIslamicEventsRoute: ApiAdminIslamicEventsRoute,
   ApiAdminKuliahRoute: ApiAdminKuliahRoute,
