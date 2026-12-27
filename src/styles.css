@@ -229,3 +229,24 @@
   }
   .animate-fade-in { animation: fade-in 0.6s ease-out; }
 }
+
+:root.ramadan {
+  --background: oklch(0.18 0.06 310);
+  --card: oklch(0.23 0.07 310);
+  --popover: oklch(0.23 0.07 310);
+  --primary-foreground: oklch(0.2 0.06 310);
+  --muted: oklch(0.27 0.06 310);
+  --border: oklch(0.36 0.07 310);
+  --input: oklch(0.32 0.06 310);
+  --surface-1: oklch(0.23 0.07 310);
+  --surface-2: oklch(0.27 0.08 310);
+  --surface-3: oklch(0.32 0.08 310);
+  --gradient-surface: linear-gradient(160deg, oklch(0.26 0.08 310), oklch(0.18 0.06 310));
+  --shadow-elegant: 0 20px 60px -20px oklch(0.1 0.05 310 / 0.6);
+}
+
+:root.ramadan body {
+  background-image:
+    radial-gradient(ellipse at top, oklch(0.32 0.11 310 / 0.6), transparent 60%),
+    radial-gradient(ellipse at bottom, oklch(0.25 0.08 340 / 0.3), transparent 60%);
+}
