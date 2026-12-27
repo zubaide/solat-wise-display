@@ -19,6 +19,9 @@ export interface SettingsRow {
   islamic_event_duration_seconds: number;
   font_scale: number;
   event_slide_scale: number;
+  ramadan_start: string;
+  ramadan_end: string;
+  tarawih_minutes: number;
 }
 
 export interface SettingsUpdate {
@@ -38,6 +41,9 @@ export interface SettingsUpdate {
   blackout_seconds: number;
   alert_email: string;
   font_scale: number;
+  ramadan_start: string;
+  ramadan_end: string;
+  tarawih_minutes: number;
 }
 
 async function jsonOrThrow(res: Response) {
