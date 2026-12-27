@@ -59,6 +59,7 @@ const TABS = [
   { id: "general", label: "General" },
   { id: "iqamah", label: "Iqamah" },
   { id: "display", label: "Display" },
+  { id: "ramadan", label: "Ramadan" },
   { id: "donation", label: "Donation" },
   { id: "system", label: "System" },
 ] as const;
@@ -82,6 +83,9 @@ const SETTING_KEYS = [
   "blackout_seconds",
   "alert_email",
   "font_scale",
+  "ramadan_start",
+  "ramadan_end",
+  "tarawih_minutes",
 ];
 
 const sectionTitle = "text-sm font-semibold uppercase tracking-wider text-gold";
@@ -154,6 +158,12 @@ function SettingsPage() {
   };
 
   const save = async () => {
+    const start = String(form.ramadan_start ?? "");
+    const end = String(form.ramadan_end ?? "");
+    if (start && end && end < start) {
+      toast.error("The last day of fasting is before the first day");
+      return;
+    }
     setSaving(true);
     try {
       await updateSettings({
@@ -174,6 +184,9 @@ function SettingsPage() {
           blackout_seconds: Number(form.blackout_seconds ?? 300),
           alert_email: String(form.alert_email ?? ""),
           font_scale: Number(form.font_scale ?? 100),
+          ramadan_start: String(form.ramadan_start ?? ""),
+          ramadan_end: String(form.ramadan_end ?? ""),
+          tarawih_minutes: Number(form.tarawih_minutes ?? 90),
         },
       });
       toast.success("Settings saved");
@@ -377,6 +390,41 @@ function SettingsPage() {
                 <Label>Ticker Speed (seconds)</Label>
                 <Input type="number" value={Number(form.ticker_speed ?? 40)}
                   onChange={(e) => update("ticker_speed", Number(e.target.value))} />
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {tab === "ramadan" && (
+        <div className="space-y-6">
+          <div className="space-y-3">
+            <h2 className={sectionTitle}>Ramadan Mode</h2>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label>First Day of Fasting</Label>
+                <Input type="date" value={String(form.ramadan_start ?? "")}
+                  onChange={(e) => update("ramadan_start", e.target.value)} />
+              </div>
+              <div>
+                <Label>Last Day of Fasting</Label>
+                <Input type="date" value={String(form.ramadan_end ?? "")}
+                  onChange={(e) => update("ramadan_end", e.target.value)} />
+              </div>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Both dates are needed; leave both empty to keep Ramadan mode off. The Tarawih screen starts on the evening before the first day of fasting. Update the dates after the official announcement.
+            </p>
+          </div>
+
+          <div className="space-y-3">
+            <h2 className={sectionTitle}>Tarawih Screen</h2>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label>Show for (minutes after the Isyak blackout)</Label>
+                <Input type="number" min={10} max={240}
+                  value={Number(form.tarawih_minutes ?? 90)}
+                  onChange={(e) => update("tarawih_minutes", Number(e.target.value))} />
               </div>
             </div>
           </div>
