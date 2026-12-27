@@ -4,6 +4,8 @@ import { db } from "@/server/db.server";
 import { getSessionData, isFullAdmin } from "@/server/session.server";
 import { emit } from "@/server/events.server";
 
+const dateOrEmpty = z.string().regex(/^(\d{4}-\d{2}-\d{2})?$/).default("");
+
 const Body = z.object({
   mosque_name: z.string().min(1).max(120),
   mosque_address: z.string().max(200).default(""),
@@ -21,6 +23,9 @@ const Body = z.object({
   blackout_seconds: z.number().int().min(60).max(3600).default(300),
   alert_email: z.string().email().or(z.literal("")).default(""),
   font_scale: z.number().int().min(80).max(150).default(100),
+  ramadan_start: dateOrEmpty,
+  ramadan_end: dateOrEmpty,
+  tarawih_minutes: z.number().int().min(10).max(240).default(90),
 });
 
 export const Route = createFileRoute("/api/admin/settings")({
@@ -51,6 +56,7 @@ export const Route = createFileRoute("/api/admin/settings")({
               clock_face=@clock_face, blackout_seconds=@blackout_seconds,
               alert_email=@alert_email,
               font_scale=@font_scale,
+              ramadan_start=@ramadan_start, ramadan_end=@ramadan_end, tarawih_minutes=@tarawih_minutes,
               updated_at=datetime('now')`,
           )
           .run(parsed);
