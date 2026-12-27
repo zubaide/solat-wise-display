@@ -7,11 +7,13 @@ import { HeroSlideshow } from "@/components/display/HeroSlideshow";
 import { DigitalClock } from "@/components/display/DigitalClock";
 import { Ticker } from "@/components/display/Ticker";
 import { IqamahOverlay } from "@/components/display/IqamahOverlay";
+import { TarawihScreen } from "@/components/display/TarawihScreen";
 import { IslamicEventSlide } from "@/components/display/IslamicEventSlide";
 import { KuliahSlide } from "@/components/display/KuliahSlide";
 import { useDisplay, useRealtimeDisplay, useIslamicEvents, useKuliah } from "@/lib/display-data";
 import { klToday } from "@/lib/islamic-events.functions";
 import { getKuliahCutoff, getVisibleKuliah } from "@/lib/kuliah.functions";
+import { isRamadanTheme, isTarawihTime } from "@/lib/ramadan";
 import type { SlideshowImage } from "@/lib/display-data";
 
 type SlidePhase = { phase: "kuliah" | "islamic"; idx: number } | null;
@@ -134,6 +136,15 @@ function Index() {
     };
   }, [fontScale]);
 
+  const ramadanTheme = data && settings ? isRamadanTheme(data, settings, now) : false;
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("ramadan", ramadanTheme);
+    return () => {
+      document.documentElement.classList.remove("ramadan");
+    };
+  }, [ramadanTheme]);
+
   useEffect(() => {
     const root = document.documentElement;
     let timer: ReturnType<typeof setTimeout>;
@@ -183,10 +194,12 @@ function Index() {
   const currentIslamicEvent =
     slidePhase?.phase === "islamic" ? (activeIslamicEvents[slidePhase.idx] ?? null) : null;
   const eventSlideScale = settings?.event_slide_scale ?? 100;
+  const showTarawih = settings ? isTarawihTime(data, settings, now) : false;
 
   return (
     <div className="flex h-screen min-h-screen w-full flex-col overflow-hidden bg-background text-foreground">
       {data && settings && <IqamahOverlay times={data} settings={settings} />}
+      {showTarawih && <TarawihScreen />}
       {currentKuliah && <KuliahSlide kuliah={currentKuliah} />}
       {currentIslamicEvent && (
         <IslamicEventSlide event={currentIslamicEvent} scale={eventSlideScale} />
