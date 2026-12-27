@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { parseTimeToToday, type PrayerSchedule } from "@/lib/prayer-utils";
+import { isTarawihTime } from "@/lib/ramadan";
 import type { SettingsRow } from "@/lib/settings.functions";
 
 interface Props {
@@ -44,6 +45,7 @@ export function IqamahOverlay({ times, settings }: Props) {
   const [phase, setPhase] = useState<Phase>("hidden");
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [activeLabel, setActiveLabel] = useState("");
+  const [withTarawih, setWithTarawih] = useState(false);
 
   // Refs so the interval never needs to restart when props change
   const timesRef = useRef(times);
@@ -73,6 +75,7 @@ export function IqamahOverlay({ times, settings }: Props) {
           setPhase("countdown");
           setSecondsLeft(Math.floor((iqamahAt.getTime() - now.getTime()) / 1000));
           setActiveLabel(label);
+          setWithTarawih(key === "isyak" && isTarawihTime(t, s, blackoutEnd));
           return;
         }
 
@@ -113,7 +116,9 @@ export function IqamahOverlay({ times, settings }: Props) {
         <p className="mt-4 font-display text-8xl font-extrabold tabular-nums text-gold">
           {mins}:{secs}
         </p>
-        <p className="mt-3 text-base text-muted-foreground">Sila bersedia untuk solat berjemaah</p>
+        <p className="mt-3 text-base text-muted-foreground">
+          Bersedia untuk solat {activeLabel} berjemaah{withTarawih && " dan solat Tarawih"}
+        </p>
       </div>
     </div>
   );
