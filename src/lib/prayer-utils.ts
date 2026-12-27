@@ -120,6 +120,7 @@ export function masihiToday(): string {
 export const JAKIM_ZONES: Array<{ code: string; name: string }> = [
   { code: "WLY01", name: "Kuala Lumpur, Putrajaya" },
   { code: "WLY02", name: "Labuan" },
+  { code: "GOMBAK", name: "Gombak (Selangor district timetable)" },
   { code: "SGR01", name: "Gombak, Petaling, Sepang, Hulu Langat, Hulu Selangor, S.Alam" },
   { code: "SGR02", name: "Kuala Selangor, Sabak Bernam" },
   { code: "SGR03", name: "Klang, Kuala Langat" },
