@@ -1,4 +1,4 @@
-import { PRAYER_LABELS, type PrayerKey, formatTime12, type PrayerSchedule } from "@/lib/prayer-utils";
+import { type PrayerKey, formatTime12, type PrayerSchedule } from "@/lib/prayer-utils";
 
 interface Props {
   times: PrayerSchedule;
@@ -6,8 +6,8 @@ interface Props {
   next: PrayerKey | null;
 }
 
-// Bottom-row prayer labels matching the reference (Shubuh, Shuruq, Zohor, Asar, Maghrib, Isyak)
 const ROW_KEYS: { key: PrayerKey; label: string }[] = [
+  { key: "imsak", label: "Imsak" },
   { key: "subuh", label: "Subuh" },
   { key: "syuruk", label: "Syuruk" },
   { key: "zohor", label: "Zohor" },
@@ -18,7 +18,7 @@ const ROW_KEYS: { key: PrayerKey; label: string }[] = [
 
 export function PrayerRow({ times, current, next }: Props) {
   return (
-    <div className="grid h-full grid-cols-6 divide-x divide-gold/20 overflow-hidden rounded-2xl border border-gold/30 bg-gradient-surface shadow-elegant">
+    <div className="grid h-full grid-cols-6 divide-x divide-gold/20 overflow-hidden rounded-2xl border border-gold/30 bg-gradient-surface shadow-elegant [.ramadan_&]:grid-cols-7">
       {ROW_KEYS.map((p) => {
         const isCurrent = current === p.key;
         const isNext = next === p.key;
@@ -26,7 +26,8 @@ export function PrayerRow({ times, current, next }: Props) {
           <div
             key={p.key}
             className={[
-              "relative flex flex-col items-center justify-center px-4 py-5 text-center transition-colors",
+              "relative flex-col items-center justify-center px-2 py-5 text-center transition-colors",
+              p.key === "imsak" ? "hidden [.ramadan_&]:flex" : "flex",
               isCurrent
                 ? "bg-gradient-gold text-primary-foreground"
                 : isNext
