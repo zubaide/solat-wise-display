@@ -1,14 +1,10 @@
 #!/bin/bash
 set -e
-app="$(cd "$(dirname "$0")/.." && pwd)"
+src="${DATA_DIR:-/var/lib/solat-wise-display}"
 dest="$HOME/solat-wise-data"
-tmp="$(mktemp -u /tmp/mosque-backup-XXXXXX.db)"
-cd "$app"
-node -e 'const D=require("better-sqlite3");new D("data/mosque.db",{fileMustExist:true}).prepare("VACUUM INTO ?").run(process.argv[1])' "$tmp"
-cmp -s "$tmp" "$dest/mosque.db" || cp "$tmp" "$dest/mosque.db"
-rm -f "$tmp"
+cmp -s "$src/backup/mosque.db" "$dest/mosque.db" || cp "$src/backup/mosque.db" "$dest/mosque.db"
 mkdir -p "$dest/uploads"
-cp -a data/uploads/. "$dest/uploads/"
+cp -r "$src/uploads/." "$dest/uploads/"
 cd "$dest"
 git add -A
 if git diff --cached --quiet; then
