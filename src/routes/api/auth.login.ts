@@ -22,9 +22,18 @@ const MAX_GLOBAL_FAILURES = 10;
 const GLOBAL_WINDOW_MS = 60 * 1000;
 const MAX_BODY_BYTES = 2048;
 const DUMMY_HASH = bcrypt.hashSync("not-a-real-password", 10);
+const KIOSK_IPS = (process.env.KIOSK_IPS ?? "")
+  .split(",")
+  .map((ip) => ip.trim())
+  .filter(Boolean);
 
 const accountFailures = new Map<string, number[]>();
 let globalFailures: number[] = [];
+
+function fromKiosk(request: Request) {
+  const forwarded = request.headers.get("x-forwarded-for") ?? "";
+  return forwarded.split(",").some((ip) => KIOSK_IPS.includes(ip.trim()));
+}
 
 function recent(times: number[], windowMs: number, now: number) {
   return times.filter((t) => now - t < windowMs);
@@ -75,6 +84,9 @@ export const Route = createFileRoute("/api/auth/login")({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        if (fromKiosk(request)) {
+          return new Response("Login is disabled on the display", { status: 403 });
+        }
         const text = await readLimitedText(request);
         if (text === null) return new Response("Too large", { status: 413 });
         let parsed;
