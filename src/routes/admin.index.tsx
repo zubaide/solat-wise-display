@@ -90,8 +90,6 @@ const SETTING_KEYS = [
 
 const sectionTitle = "text-sm font-semibold uppercase tracking-wider text-gold";
 
-type PowerAction = "shutdown" | "restart";
-
 function SettingsPage() {
   const { data, refetch, isLoading } = useMosqueSettings();
 
@@ -101,8 +99,6 @@ function SettingsPage() {
   const [uploading, setUploading] = useState(false);
   const [monitor, setMonitor] = useState<MonitorStatus | null>(null);
   const [monitorLoading, setMonitorLoading] = useState(true);
-  const [powerBusy, setPowerBusy] = useState<PowerAction | null>(null);
-  const [powerNotice, setPowerNotice] = useState("");
 
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -195,34 +191,6 @@ function SettingsPage() {
       toast.error(e instanceof Error ? e.message : "Error");
     } finally {
       setSaving(false);
-    }
-  };
-
-  const powerAction = async (action: PowerAction) => {
-    const message =
-      action === "shutdown"
-        ? "Shut down the Raspberry Pi?\n\nThe display will stop and the Pi cannot be turned back on remotely. You will need to unplug and replug the power."
-        : "Restart the Raspberry Pi?\n\nThe display will be back in about 1-2 minutes.";
-    if (!window.confirm(message)) return;
-
-    setPowerBusy(action);
-    setPowerNotice("");
-    try {
-      const res = await fetch("/api/admin/power", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ action }),
-      });
-      if (!res.ok) throw new Error(await res.text());
-      setPowerNotice(
-        action === "shutdown"
-          ? "The Pi is shutting down. Wait until the green light on the Pi stops blinking before unplugging the power."
-          : "The Pi is restarting. Reload this page after 1-2 minutes.",
-      );
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Error");
-      setPowerBusy(null);
     }
   };
 
@@ -541,22 +509,6 @@ function SettingsPage() {
                 Alerts are sent when the temperature is high, storage is full, or the clock is out of sync. Run scripts/setup-email.sh first.
               </p>
             </div>
-          </div>
-
-          <div className="space-y-3 rounded-lg border border-red-500/30 bg-surface-2 p-4">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-red-400">System Controls</h2>
-            <p className="text-xs text-muted-foreground">
-              Always use these buttons before cutting power to the Pi. Unplugging directly can corrupt the SD card.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <Button type="button" variant="outline" disabled={powerBusy !== null} onClick={() => powerAction("restart")}>
-                {powerBusy === "restart" ? "Restarting..." : "Restart Pi"}
-              </Button>
-              <Button type="button" variant="destructive" disabled={powerBusy !== null} onClick={() => powerAction("shutdown")}>
-                {powerBusy === "shutdown" ? "Shutting down..." : "Shut Down Pi"}
-              </Button>
-            </div>
-            {powerNotice && <p className="text-sm text-yellow-400">{powerNotice}</p>}
           </div>
         </div>
       )}

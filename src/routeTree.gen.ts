@@ -38,7 +38,6 @@ import { Route as ApiAdminSlidesRouteImport } from './routes/api/admin.slides'
 import { Route as ApiAdminSettingsRouteImport } from './routes/api/admin.settings'
 import { Route as ApiAdminQuranRouteImport } from './routes/api/admin.quran'
 import { Route as ApiAdminPrayerTimesRouteImport } from './routes/api/admin.prayer-times'
-import { Route as ApiAdminPowerRouteImport } from './routes/api/admin.power'
 import { Route as ApiAdminMonitorRouteImport } from './routes/api/admin.monitor'
 import { Route as ApiAdminKuliahRouteImport } from './routes/api/admin.kuliah'
 import { Route as ApiAdminIslamicEventsRouteImport } from './routes/api/admin.islamic-events'
@@ -191,11 +190,6 @@ const ApiAdminPrayerTimesRoute = ApiAdminPrayerTimesRouteImport.update({
   path: '/api/admin/prayer-times',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiAdminPowerRoute = ApiAdminPowerRouteImport.update({
-  id: '/api/admin/power',
-  path: '/api/admin/power',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiAdminMonitorRoute = ApiAdminMonitorRouteImport.update({
   id: '/api/admin/monitor',
   path: '/api/admin/monitor',
@@ -245,7 +239,6 @@ export interface FileRoutesByFullPath {
   '/api/admin/islamic-events': typeof ApiAdminIslamicEventsRoute
   '/api/admin/kuliah': typeof ApiAdminKuliahRoute
   '/api/admin/monitor': typeof ApiAdminMonitorRoute
-  '/api/admin/power': typeof ApiAdminPowerRoute
   '/api/admin/prayer-times': typeof ApiAdminPrayerTimesRoute
   '/api/admin/quran': typeof ApiAdminQuranRoute
   '/api/admin/settings': typeof ApiAdminSettingsRoute
@@ -282,7 +275,6 @@ export interface FileRoutesByTo {
   '/api/admin/islamic-events': typeof ApiAdminIslamicEventsRoute
   '/api/admin/kuliah': typeof ApiAdminKuliahRoute
   '/api/admin/monitor': typeof ApiAdminMonitorRoute
-  '/api/admin/power': typeof ApiAdminPowerRoute
   '/api/admin/prayer-times': typeof ApiAdminPrayerTimesRoute
   '/api/admin/quran': typeof ApiAdminQuranRoute
   '/api/admin/settings': typeof ApiAdminSettingsRoute
@@ -321,7 +313,6 @@ export interface FileRoutesById {
   '/api/admin/islamic-events': typeof ApiAdminIslamicEventsRoute
   '/api/admin/kuliah': typeof ApiAdminKuliahRoute
   '/api/admin/monitor': typeof ApiAdminMonitorRoute
-  '/api/admin/power': typeof ApiAdminPowerRoute
   '/api/admin/prayer-times': typeof ApiAdminPrayerTimesRoute
   '/api/admin/quran': typeof ApiAdminQuranRoute
   '/api/admin/settings': typeof ApiAdminSettingsRoute
@@ -361,7 +352,6 @@ export interface FileRouteTypes {
     | '/api/admin/islamic-events'
     | '/api/admin/kuliah'
     | '/api/admin/monitor'
-    | '/api/admin/power'
     | '/api/admin/prayer-times'
     | '/api/admin/quran'
     | '/api/admin/settings'
@@ -398,7 +388,6 @@ export interface FileRouteTypes {
     | '/api/admin/islamic-events'
     | '/api/admin/kuliah'
     | '/api/admin/monitor'
-    | '/api/admin/power'
     | '/api/admin/prayer-times'
     | '/api/admin/quran'
     | '/api/admin/settings'
@@ -436,7 +425,6 @@ export interface FileRouteTypes {
     | '/api/admin/islamic-events'
     | '/api/admin/kuliah'
     | '/api/admin/monitor'
-    | '/api/admin/power'
     | '/api/admin/prayer-times'
     | '/api/admin/quran'
     | '/api/admin/settings'
@@ -469,7 +457,6 @@ export interface RootRouteChildren {
   ApiAdminIslamicEventsRoute: typeof ApiAdminIslamicEventsRoute
   ApiAdminKuliahRoute: typeof ApiAdminKuliahRoute
   ApiAdminMonitorRoute: typeof ApiAdminMonitorRoute
-  ApiAdminPowerRoute: typeof ApiAdminPowerRoute
   ApiAdminPrayerTimesRoute: typeof ApiAdminPrayerTimesRoute
   ApiAdminQuranRoute: typeof ApiAdminQuranRoute
   ApiAdminSettingsRoute: typeof ApiAdminSettingsRoute
@@ -696,13 +683,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAdminPrayerTimesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/admin/power': {
-      id: '/api/admin/power'
-      path: '/api/admin/power'
-      fullPath: '/api/admin/power'
-      preLoaderRoute: typeof ApiAdminPowerRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/admin/monitor': {
       id: '/api/admin/monitor'
       path: '/api/admin/monitor'
@@ -779,7 +759,6 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAdminIslamicEventsRoute: ApiAdminIslamicEventsRoute,
   ApiAdminKuliahRoute: ApiAdminKuliahRoute,
   ApiAdminMonitorRoute: ApiAdminMonitorRoute,
-  ApiAdminPowerRoute: ApiAdminPowerRoute,
   ApiAdminPrayerTimesRoute: ApiAdminPrayerTimesRoute,
   ApiAdminQuranRoute: ApiAdminQuranRoute,
   ApiAdminSettingsRoute: ApiAdminSettingsRoute,
