@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export type DigitalFace = "digital-gold" | "digital-green" | "digital-blue" | "digital-silver";
 
@@ -16,10 +16,22 @@ export function DigitalClock({
 }) {
   const [mounted, setMounted] = useState(false);
   const [now, setNow] = useState(() => new Date());
+  const tenthRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     setMounted(true);
-    const id = setInterval(() => setNow(new Date()), 1000);
+    let lastSecond = 0;
+    const id = setInterval(() => {
+      const date = new Date();
+      if (tenthRef.current) {
+        tenthRef.current.textContent = String(Math.floor(date.getMilliseconds() / 100));
+      }
+      const second = Math.floor(date.getTime() / 1000);
+      if (second !== lastSecond) {
+        lastSecond = second;
+        setNow(date);
+      }
+    }, 100);
     return () => clearInterval(id);
   }, []);
 
@@ -42,15 +54,15 @@ export function DigitalClock({
       />
       {mounted ? (
         <>
-          <p className={`font-clock text-6xl font-extrabold tabular-nums leading-none tracking-tight whitespace-nowrap ${st.hm}`}>
+          <p className={`font-clock text-[3.4rem] font-extrabold tabular-nums leading-none tracking-tight whitespace-nowrap ${st.hm}`}>
             {fmt("hour")}:{fmt("minute")}
           </p>
           <p className={`font-clock text-2xl font-bold tabular-nums tracking-wide whitespace-nowrap ${st.sec}`}>
-            {fmt("second")}
+            {fmt("second")}.<span ref={tenthRef} />
           </p>
         </>
       ) : (
-        <p className={`font-clock text-6xl font-extrabold tabular-nums leading-none tracking-tight whitespace-nowrap ${st.hm}`}>--:--</p>
+        <p className={`font-clock text-[3.4rem] font-extrabold tabular-nums leading-none tracking-tight whitespace-nowrap ${st.hm}`}>--:--</p>
       )}
     </div>
   );
