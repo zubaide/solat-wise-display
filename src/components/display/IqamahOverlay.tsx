@@ -16,7 +16,9 @@ const IQAMAH_PRAYERS = [
   { key: "isyak",   label: "Isyak",   iqKey: "iqamah_isyak"   },
 ] as const;
 
-type Phase = "hidden" | "countdown" | "blackout";
+const BANNER_SECONDS = 30;
+
+type Phase = "hidden" | "banner" | "countdown" | "blackout";
 
 function playBeep() {
   try {
@@ -47,13 +49,11 @@ export function IqamahOverlay({ times, settings }: Props) {
   const [activeLabel, setActiveLabel] = useState("");
   const [withTarawih, setWithTarawih] = useState(false);
 
-  // Refs so the interval never needs to restart when props change
   const timesRef = useRef(times);
   const settingsRef = useRef(settings);
   timesRef.current = times;
   settingsRef.current = settings;
 
-  // Track beep by prayer key — resets only when outside all windows
   const beepedRef = useRef<string>("");
 
   useEffect(() => {
@@ -64,17 +64,26 @@ export function IqamahOverlay({ times, settings }: Props) {
       const blackoutSecs = Number(s.blackout_seconds ?? 120);
 
       for (const { key, label, iqKey } of IQAMAH_PRAYERS) {
+        const prayerAt = parseTimeToToday((t as any)[key]);
+        const bannerEnd = new Date(prayerAt.getTime() + BANNER_SECONDS * 1_000);
+        const name = key === "zohor" && now.getDay() === 5 ? "Jumaat" : label;
+
+        if (now >= prayerAt && now < bannerEnd) {
+          setActiveLabel(name);
+          setPhase("banner");
+          return;
+        }
+
         const iqMins = Number(s[iqKey as keyof SettingsRow] ?? 0);
         if (!iqMins) continue;
 
-        const prayerAt   = parseTimeToToday((t as any)[key]);
-        const iqamahAt   = new Date(prayerAt.getTime() + iqMins * 60_000);
+        const iqamahAt = new Date(prayerAt.getTime() + iqMins * 60_000);
         const blackoutEnd = new Date(iqamahAt.getTime() + blackoutSecs * 1_000);
 
         if (now >= prayerAt && now < iqamahAt) {
           setPhase("countdown");
           setSecondsLeft(Math.floor((iqamahAt.getTime() - now.getTime()) / 1000));
-          setActiveLabel(label);
+          setActiveLabel(name);
           setWithTarawih(key === "isyak" && isTarawihTime(t, s, blackoutEnd));
           return;
         }
@@ -89,7 +98,6 @@ export function IqamahOverlay({ times, settings }: Props) {
         }
       }
 
-      // Outside all windows — allow next prayer to beep again
       beepedRef.current = "";
       setPhase("hidden");
     };
@@ -97,12 +105,28 @@ export function IqamahOverlay({ times, settings }: Props) {
     tick();
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
-  }, []); // intentionally empty — reads latest values via refs
+  }, []);
 
   if (phase === "hidden") return null;
 
   if (phase === "blackout") {
     return <div className="fixed inset-0 z-[9999] bg-black" />;
+  }
+
+  if (phase === "banner") {
+    return (
+      <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70">
+        <div className="max-w-[85vw] rounded-2xl border border-gold/40 bg-background px-16 py-12 text-center shadow-elegant">
+          <p className="text-5xl font-bold leading-snug text-foreground">
+            Telah masuk waktu solat fardu <span className="text-gold">{activeLabel}</span> bagi
+            kawasan Gombak dan kawasan yang sewaktu dengannya.
+          </p>
+          <p className="mt-8 text-3xl font-semibold text-gold">
+            Sila senyapkan telefon bimbit dan bersedia untuk solat.
+          </p>
+        </div>
+      </div>
+    );
   }
 
   const mins = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
