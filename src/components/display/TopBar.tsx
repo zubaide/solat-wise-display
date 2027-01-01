@@ -1,4 +1,4 @@
-import { Clock, Settings } from "lucide-react";
+import { Clock } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { PRAYER_LABELS, formatHMS, hijriToday, masihiToday, type PrayerKey } from "@/lib/prayer-utils";
@@ -80,13 +80,6 @@ export function TopBar({ mosqueName, mosqueAddress, logoUrl, nextKey, nextAt }: 
             <span className="mx-2 text-gold">/</span>
             <span className="font-arabic text-gold">{hijriToday()}</span>
           </p>
-          <a
-            href="/admin"
-            aria-label="Admin"
-            className="ml-2 text-muted-foreground/40 transition-colors hover:text-gold"
-          >
-            <Settings className="h-4 w-4" />
-          </a>
         </div>
         <div className={[
           "flex items-center gap-3 rounded-xl px-4 py-2 shadow-elegant ring-1",
