@@ -16,9 +16,14 @@ const IQAMAH_PRAYERS = [
   { key: "isyak",   label: "Isyak",   iqKey: "iqamah_isyak"   },
 ] as const;
 
-const BANNER_SECONDS = 30;
+const AZAN_COUNTDOWN_SECONDS = 15;
+const BANNER_SECONDS = 20;
 
-type Phase = "hidden" | "banner" | "countdown" | "blackout";
+const OVERLAY = "fixed inset-0 z-[9999] flex items-center justify-center bg-black/70";
+const CARD =
+  "relative flex w-[1500px] max-w-[90vw] flex-col items-center gap-[36px] rounded-[40px] border-2 border-gold/40 bg-background px-[96px] py-[72px] text-center shadow-elegant";
+
+type Phase = "hidden" | "azan" | "banner" | "countdown" | "blackout";
 
 function playBeep() {
   try {
@@ -65,8 +70,16 @@ export function IqamahOverlay({ times, settings }: Props) {
 
       for (const { key, label, iqKey } of IQAMAH_PRAYERS) {
         const prayerAt = parseTimeToToday((t as any)[key]);
+        const azanFrom = new Date(prayerAt.getTime() - AZAN_COUNTDOWN_SECONDS * 1_000);
         const bannerEnd = new Date(prayerAt.getTime() + BANNER_SECONDS * 1_000);
         const name = key === "zohor" && now.getDay() === 5 ? "Jumaat" : label;
+
+        if (now >= azanFrom && now < prayerAt) {
+          setActiveLabel(name);
+          setSecondsLeft(Math.ceil((prayerAt.getTime() - now.getTime()) / 1000));
+          setPhase("azan");
+          return;
+        }
 
         if (now >= prayerAt && now < bannerEnd) {
           setActiveLabel(name);
@@ -103,7 +116,7 @@ export function IqamahOverlay({ times, settings }: Props) {
     };
 
     tick();
-    const id = setInterval(tick, 1000);
+    const id = setInterval(tick, 250);
     return () => clearInterval(id);
   }, []);
 
@@ -113,15 +126,33 @@ export function IqamahOverlay({ times, settings }: Props) {
     return <div className="fixed inset-0 z-[9999] bg-black" />;
   }
 
+  if (phase === "azan") {
+    return (
+      <div className={OVERLAY}>
+        <div className={CARD}>
+          <p className="text-[96px] font-extrabold leading-tight text-foreground">{activeLabel}</p>
+          <p className="font-display text-[300px] font-extrabold leading-none tabular-nums text-gold">
+            {secondsLeft}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   if (phase === "banner") {
     return (
-      <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70">
-        <div className="max-w-[85vw] rounded-2xl border border-gold/40 bg-background px-16 py-12 text-center shadow-elegant">
-          <p className="text-5xl font-bold leading-snug text-foreground">
+      <div className={OVERLAY}>
+        <style>{"@keyframes frame-blink { 50% { opacity: 0; } }"}</style>
+        <div className={CARD}>
+          <div
+            className="absolute inset-0 rounded-[40px] border-[12px] border-gold"
+            style={{ animation: "frame-blink 1s step-end infinite" }}
+          />
+          <p className="text-[72px] font-bold leading-snug text-foreground">
             Telah masuk waktu solat fardu <span className="text-gold">{activeLabel}</span> bagi
             kawasan Gombak dan kawasan yang sewaktu dengannya.
           </p>
-          <p className="mt-8 text-3xl font-semibold text-gold">
+          <p className="text-[48px] font-semibold leading-snug text-gold">
             Sila senyapkan telefon bimbit dan bersedia untuk solat.
           </p>
         </div>
@@ -133,15 +164,18 @@ export function IqamahOverlay({ times, settings }: Props) {
   const secs = String(Math.floor(secondsLeft % 60)).padStart(2, "0");
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70">
-      <div className="rounded-2xl border border-gold/40 bg-background px-16 py-10 text-center shadow-elegant">
-        <p className="text-xs font-semibold uppercase tracking-[0.3em] text-gold">Iqamah</p>
-        <p className="mt-1 text-4xl font-bold text-foreground">{activeLabel}</p>
-        <p className="mt-4 font-display text-8xl font-extrabold tabular-nums text-gold">
+    <div className={OVERLAY}>
+      <div className={CARD}>
+        <p className="text-[34px] font-bold uppercase tracking-[0.3em] text-gold">Iqamah</p>
+        <p className="text-[96px] font-extrabold leading-tight text-foreground">{activeLabel}</p>
+        <p className="font-display text-[260px] font-extrabold leading-none tabular-nums text-gold">
           {mins}:{secs}
         </p>
-        <p className="mt-3 text-base text-muted-foreground">
+        <p className="text-[54px] font-bold leading-snug text-foreground">
           Bersedia untuk solat {activeLabel} berjemaah{withTarawih && " dan solat Tarawih"}
+        </p>
+        <p className="text-[44px] font-medium leading-snug text-gold">
+          Perbanyakkan doa, waktu antara azan dan iqamah amat mustajab.
         </p>
       </div>
     </div>
